@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Private work, Krystyna Lozova</title><link rel="icon" href="logo.png">
+<style>
+@font-face{font-family:Gloock;src:url(gloock.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Manrope;src:url(manrope.woff2) format("woff2");font-weight:400 600;font-display:swap}
+:root{--night:#04211f;--mint:#dff8e6;--ink:#06302c;--pad:clamp(20px,5vw,80px)}
+*{box-sizing:border-box;margin:0}body{font:400 18px/1.6 Manrope,sans-serif;color:var(--ink);background:#f1f5ef}
+h1,h2{font-family:Gloock,serif;font-weight:400;letter-spacing:-.02em;line-height:.98}button,input{font:inherit}img{display:block;width:100%}
+:focus-visible{outline:3px solid #ff6a55;outline-offset:4px}
+#gate{position:fixed;inset:0;background:var(--night);color:var(--mint);display:grid;align-items:end;padding:8vh var(--pad);overflow:auto}
+#gate .p{position:absolute;inset:0;background:url(underwater-big.jpg) 50% 15%/cover}
+#gate .d{filter:grayscale(1) brightness(.2) sepia(1) hue-rotate(110deg) saturate(2)}
+#gate .l{-webkit-mask:radial-gradient(circle 240px at var(--x,70%) var(--y,35%),#000 50%,transparent);mask:radial-gradient(circle 240px at var(--x,70%) var(--y,35%),#000 50%,transparent)}
+#gate form{position:relative;max-width:620px}#gate h1{font-size:clamp(48px,8vw,120px);margin-bottom:22px}
+label{display:block;margin:26px 0 8px;font-weight:600}.row{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 240px;min-width:0;padding:14px 16px;border:1px solid #8fc7ae;border-radius:4px;background:#04211fd0;color:var(--mint)}
+.go{padding:14px 26px;border:0;border-radius:4px;background:var(--mint);color:var(--ink);font-weight:600;cursor:pointer}
+#msg{min-height:1.7em;margin-top:12px;color:#ffc2b6}#gate a{color:inherit}
+.top{padding:22vh var(--pad) 12vh;background:var(--night);color:var(--mint)}.top h1{font-size:clamp(50px,10vw,170px)}.top p{max-width:46ch;margin-top:28px}
+section{padding:clamp(60px,8vw,130px) var(--pad) 0}.tx{display:grid;grid-template-columns:1.2fr 1fr;gap:6vw;align-items:end;margin-bottom:34px}
+h2{font-size:clamp(36px,5vw,80px)}.g{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.8vw,28px);align-items:start}.three{grid-template-columns:repeat(3,1fr)}.one{grid-template-columns:1fr}
+.zoom{padding:0;border:0;background:none;cursor:zoom-in;border-radius:4px;overflow:hidden}
+.bar{position:absolute;top:18px;right:var(--pad);color:var(--mint);display:flex;gap:10px;z-index:3}.bar button,.bar a{background:none;border:0;color:inherit;min-width:44px;min-height:44px;cursor:pointer;display:grid;place-items:center}
+footer{padding:12vh var(--pad) 40px}
+dialog{margin:auto;padding:0;border:0;background:none;max-width:94vw;max-height:94vh}dialog img{width:auto;max-width:94vw;max-height:92vh}dialog::backdrop{background:#020f0eee}
+@media(max-width:820px){.tx,.g{grid-template-columns:1fr}.three{grid-template-columns:1fr 1fr}}
+@media print{body{display:none}}
+</style></head><body>
+<div id="gate"><div class="p d"></div><div class="p l"></div><form><h1 data-de="Hinter der Tür">Behind the door</h1><p data-de="Diese Projekte zeige ich nur auf Anfrage.">I show these projects on request only.</p><label for="pw" data-de="Passwort">Password</label><div class="row"><input id="pw" type="password" autocomplete="current-password" required><button class="go" data-de="Öffnen">Open</button></div><p id="msg" role="alert"></p><a href="./" data-de="Zurück zum Portfolio">Back to the portfolio</a></form></div>
+<main id="in" hidden></main><div class="bar"><button data-l="en">EN</button><button data-l="de">DE</button></div><dialog><img alt=""></dialog>
+<script>
+const $=q=>document.querySelector(q);let lang=(navigator.language||'en').startsWith('de')?'de':'en';
+function set(l){lang=l;document.documentElement.lang=l;document.querySelectorAll('[data-de]').forEach(e=>{e.dataset.en??=e.innerHTML;e.innerHTML=e.dataset[l]})}
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>set(b.dataset.l));set(lang);
+const g=$('#gate');g.onpointermove=e=>{g.style.setProperty('--x',e.clientX+'px');g.style.setProperty('--y',e.clientY+'px')};
+$('form').onsubmit=async e=>{e.preventDefault();const m=$('#msg'),de=lang==='de';m.textContent=de?'Wird geöffnet …':'Opening…';
+ try{const r=await fetch('private.bin');if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer());
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:600000},await crypto.subtle.importKey('raw',new TextEncoder().encode($('#pw').value.trim()),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
+  let t;try{t=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},k,b.slice(28))}catch{m.textContent=de?'Das Passwort stimmt nicht. Bitte prüfen Sie es und versuchen Sie es noch einmal.':'That password is not right. Check it and try again.';return}
+  const i=$('#in');i.innerHTML=new TextDecoder().decode(t);i.hidden=false;g.remove();set(lang);scrollTo(0,0);
+  const d=$('dialog');i.querySelectorAll('.zoom').forEach(z=>z.onclick=()=>{d.firstElementChild.src=z.firstElementChild.src;d.firstElementChild.alt=z.firstElementChild.alt;d.showModal()});d.onclick=()=>d.close();
+ }catch{m.textContent=de?'Die Seite konnte nicht geladen werden. Bitte laden Sie sie neu.':'The page could not be loaded. Reload it and try again.'}};
+</script></body></html>
