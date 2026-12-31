@@ -45,6 +45,19 @@ h2{font-size:clamp(46px,7.4vw,122px);line-height:.95;margin-bottom:clamp(20px,2.
 .about .say{font:400 clamp(30px,3.9vw,60px)/1.14 Gloock,serif;letter-spacing:-.015em;margin-bottom:28px}
 .about p{font:inherit;letter-spacing:0;max-width:60ch}
 dl{margin-top:34px;display:grid;gap:14px}dl div{display:grid;grid-template-columns:130px 1fr;gap:18px;border-top:1px solid #06302c2e;padding-top:14px}dt{font-weight:600}dd{margin:0}
+/* tools: bubbles with weight */
+.tools{background:#0c4038;color:var(--mint);margin-top:clamp(80px,11vw,170px);padding:clamp(60px,7vw,110px) var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,4vw,70px);align-items:center;overflow:hidden}
+.tools h2{font-size:clamp(44px,5.6vw,92px)}.tools .intro{margin-bottom:34px}
+.pond{position:relative;height:clamp(460px,46vw,720px);touch-action:pan-y}
+.ball{position:absolute;left:0;top:0;width:calc(var(--u,130px)*var(--s));height:calc(var(--u,130px)*var(--s));border:0;border-radius:50%;cursor:grab;color:var(--k);background:radial-gradient(circle at 32% 26%,#ffffffd9 0 5%,transparent 17%),radial-gradient(circle at 50% 42%,var(--c) 45%,color-mix(in srgb,var(--c) 62%,#04211f) 100%);box-shadow:inset 0 0 26px #ffffff59,0 14px 34px #04211f80;display:grid;place-content:center;justify-items:center;user-select:none;-webkit-user-select:none;touch-action:none;transition:box-shadow .5s}
+.ball:active{cursor:grabbing}
+.ball b{font:400 calc(var(--u,130px)*var(--s)*.33)/1 Gloock,serif}.ball span{font-size:calc(var(--u,130px)*.105);font-weight:600;margin-top:5px}
+.ball[aria-pressed=true]{box-shadow:inset 0 0 26px #ffffff59,0 0 0 5px #0c4038,0 0 0 9px var(--c),0 0 70px var(--c)}
+.made{min-height:clamp(230px,21vw,320px)}.made h3{font-size:clamp(30px,3vw,48px);line-height:1.05}.made p{margin:8px 0 18px}
+.pics{display:flex;gap:10px}.pics img{height:clamp(96px,10vw,160px);width:auto;max-width:46%;object-fit:cover;border-radius:4px}
+@media(pointer:coarse){.ball{touch-action:pan-y}}
+@media(max-width:820px){.tools{grid-template-columns:1fr}.pond{height:118vw}.made{min-height:240px}.pics img{height:25vw;max-width:33%}}
+@media(prefers-reduced-motion:reduce){.pond{height:auto;display:flex;flex-wrap:wrap;gap:12px}.ball{position:static}}
 /* everything at once: two bands that run with the scroll */
 .river{overflow:hidden;background:var(--night);padding:clamp(10px,1.2vw,18px) 0;display:grid;gap:clamp(10px,1.2vw,18px)}
 .river div{display:flex;gap:clamp(10px,1.2vw,18px);width:max-content;will-change:transform}
@@ -103,10 +116,12 @@ dialog::backdrop{background:#020f0eee}
  @keyframes surface{from{transform:translateY(.5em);opacity:0;filter:blur(18px)}}
  .js .hero p{animation:surface 2.2s ease both 1.7s}
  /* light passes over the headings */
- .js section:not(.apps) h2[data-in],.js .about .say{color:transparent;background:linear-gradient(105deg,var(--ink) 40%,#06302c1a 60%) 100% 0/260% 100%;-webkit-background-clip:text;background-clip:text;padding-bottom:.16em}
+ .js section:not(.apps):not(.tools) h2[data-in],.js .about .say{color:transparent;background:linear-gradient(105deg,var(--ink) 40%,#06302c1a 60%) 100% 0/260% 100%;-webkit-background-clip:text;background-clip:text;padding-bottom:.16em}
  .js h2.in,.js .about .say.in{background-position:0 0;transition:background-position 3.2s cubic-bezier(.3,.1,.3,1)}
  .js .port img{clip-path:inset(100% 0 0);scale:1.15}.js .port.in img{clip-path:inset(0);scale:1;transition:clip-path 2.2s cubic-bezier(.6,0,.1,1),scale 3s cubic-bezier(.2,.7,.2,1)}
- .js .apps h2{opacity:0;transform:translateY(.3em);filter:blur(12px)}.js .apps h2.in{opacity:1;transform:none;filter:none;transition:all 1.8s cubic-bezier(.16,.8,.2,1)}
+ .js .apps h2,.js .tools h2{opacity:0;transform:translateY(.3em);filter:blur(12px)}.js .apps h2.in,.js .tools h2.in{opacity:1;transform:none;filter:none;transition:all 1.8s cubic-bezier(.16,.8,.2,1)}
+ .js .pics img{animation:pic .9s cubic-bezier(.16,.8,.2,1) both;animation-delay:calc(var(--n)*.13s)}@keyframes pic{from{opacity:0;transform:translateY(40px) rotate(6deg) scale(.8)}}
+ .js .made h3,.js .made p{animation:say .7s ease both}@keyframes say{from{opacity:0;transform:translateY(12px)}}
  .js .lbl{opacity:0}.js .in .lbl{opacity:1;transition:opacity 1s 1.4s}
  /* pictures rise slowly into place */
  .js [data-lit]>img{clip-path:inset(100% 0 0);scale:1.14}
@@ -143,7 +158,12 @@ dialog::backdrop{background:#020f0eee}
 <section class="about"><div class="port" data-in><img src="portrait-arch.jpg" alt="Krystyna Lozova"></div>
 <div><p class="say" data-in data-de="Ich bin Grafik- und Webdesignerin in Österreich. Und ich zeichne, am liebsten mit Bleistift.">I’m a graphic and web designer in Austria. And I draw, most of all in pencil.</p>
 <p data-de="Bei Umbrellaz gestalte, baue und betreue ich WordPress-Websites mit Elementor und entwickle Logos und Marken. Als Design Team Lead koordiniere ich unsere Designerinnen und Designer, vom ersten Briefing bis zum fertigen Entwurf. Daneben mache ich bei Klartext die Ausbildung zur Medienfachfrau für Grafikdesign.">At Umbrellaz I design, build and maintain WordPress websites with Elementor, and I develop logos and brands. As Design Team Lead I coordinate our designers, from the first brief to the final design. Alongside, I’m training as a media specialist in graphic design at Klartext.</p>
-<dl><div><dt data-de="Werkzeuge">Tools</dt><dd data-de="Adobe Creative Cloud, Figma, WordPress, Elementor und ein guter Bleistift">Adobe Creative Cloud, Figma, WordPress, Elementor and a good pencil</dd></div><div><dt data-de="Sprachen">Languages</dt><dd data-de="Deutsch, Englisch, Ukrainisch, Russisch, Ungarisch">German, English, Ukrainian, Russian, Hungarian</dd></div><div><dt data-de="Freiberuflich">Freelance</dt><dd data-de="seit 2019, Aufträge sind willkommen">since 2019, commissions are open</dd></div></dl></div></section>
+<dl><div><dt data-de="Sprachen">Languages</dt><dd data-de="Deutsch, Englisch, Ukrainisch, Russisch, Ungarisch">German, English, Ukrainian, Russian, Hungarian</dd></div><div><dt data-de="Freiberuflich">Freelance</dt><dd data-de="seit 2019, Aufträge sind willkommen">since 2019, commissions are open</dd></div></dl></div></section>
+
+<section class="tools" id="tools"><div class="tl"><h2 data-in data-de="Womit ich arbeite">What I work with</h2>
+<p class="intro" data-de="Stupsen, fangen, werfen. Tippen Sie auf eine Blase und sehen Sie, was damit entstanden ist.">Nudge them, catch them, throw them. Tap a bubble to see what I made with it.</p>
+<div class="made" aria-live="polite"><h3></h3><p></p><div class="pics"></div></div></div>
+<div class="pond"><button type="button" class="ball" data-i="0" style="--c:#ff5f8f;--k:#3d0a20;--s:1.15"><b aria-hidden="true">Id</b><span>InDesign</span></button><button type="button" class="ball" data-i="1" style="--c:#5cc3ff;--k:#06253a;--s:1.1"><b aria-hidden="true">Ps</b><span>Photoshop</span></button><button type="button" class="ball" data-i="2" style="--c:#ffa63d;--k:#3a1d00;--s:1.1"><b aria-hidden="true">Ai</b><span>Illustrator</span></button><button type="button" class="ball" data-i="3" style="--c:#b48cff;--k:#1f0b45;--s:1.05"><b aria-hidden="true">Fi</b><span>Figma</span></button><button type="button" class="ball" data-i="4" style="--c:#7fd6e8;--k:#07303a;--s:1.25"><b aria-hidden="true">W</b><span>WordPress</span></button><button type="button" class="ball" data-i="5" style="--c:#ff8f7a;--k:#3d0f0a;--s:1.1"><b aria-hidden="true">El</b><span>Elementor</span></button><button type="button" class="ball" data-i="6" style="--c:#ff9bea;--k:#3a0733;--s:0.85"><b aria-hidden="true">Xd</b><span>Adobe XD</span></button><button type="button" class="ball" data-i="7" style="--c:#e9eee6;--k:#1d2420;--s:1.2"><b aria-hidden="true">✎</b><span data-de="Bleistift">Pencil</span></button><button type="button" class="ball" data-i="8" style="--c:#8be0b0;--k:#06301d;--s:0.95"><b aria-hidden="true">≈</b><span data-de="Aquarell">Watercolour</span></button><button type="button" class="ball" data-i="9" style="--c:#d6e44f;--k:#2a3000;--s:0.85"><b aria-hidden="true">Ac</b><span data-de="Acryl">Acrylic</span></button></div></section>
 
 <section id="web"><h2 data-in>Webdesign</h2>
 <p class="intro" data-de="Eine Auswahl von Websites.">A selection of websites.</p>
@@ -208,6 +228,31 @@ const films=$$('.win').map(w=>({w,v:w.querySelector('video'),c:w.querySelector('
 films.forEach(({v,c})=>{vo.observe(v);if(calm)v.controls=true;const im=new Image;im.onload=()=>spill(c,im);im.src=v.poster});
 let lastGlow=0;
 function spill(c,src){c.globalAlpha=1;c.fillStyle='#b9dcd2';c.fillRect(0,0,32,18);c.globalAlpha=.6;c.drawImage(src,0,0,32,18)}
+/* tools */
+const kit=[["InDesign", "InDesign", "Flyers, brochures and menus, from the grid to the print file.", "Flyer, Broschüren und Menükarten, vom Raster bis zur Druckdatei.", ["thalia-folder", "hoka", "summitra"]], ["Photoshop", "Photoshop", "Retouching, cut-outs and campaign images.", "Retusche, Freisteller und Kampagnenbilder.", ["gewalt", "mclaren", "kraft"]], ["Illustrator", "Illustrator", "Logos and clean vector drawings.", "Logos und saubere Vektorzeichnungen.", ["thalia-logo", "kraft", "thalia-ad"]], ["Figma", "Figma", "Apps and interfaces, from wireframe to screen.", "Apps und Interfaces, vom Wireframe bis zum Screen.", ["app-music", "app-walk", "app-estate"]], ["WordPress", "WordPress", "Websites I design, build and look after.", "Websites, die ich gestalte, baue und betreue.", ["tcs", "rausch", "strategie"]], ["Elementor", "Elementor", "Layouts that clients can keep editing themselves.", "Layouts, die Kundinnen und Kunden selbst weiterpflegen können.", ["strategie", "barno", "tcs"]], ["Adobe XD", "Adobe XD", "Screens for the 5 Star Plus website.", "Screens für die Website von 5 Star Plus.", ["fivestar"]], ["Pencil", "Bleistift", "Where it all begins. My favourite.", "Damit fängt alles an. Mein Liebling.", ["pencil-cat", "pencil-eye", "pencil-rose"]], ["Watercolour", "Aquarell", "Figs, water and a creature with horns.", "Feigen, Wasser und ein Wesen mit Hörnern.", ["watercolor-fig", "underwater-big"]], ["Acrylic", "Acryl", "Thick colour, quick decisions.", "Dicke Farbe, schnelle Entscheidungen.", ["acrylic-portrait"]]];const imgdir='';
+const pond=$('.pond'),balls=$$('.ball'),made=$('.made');let picked=-1,touched=false;
+function pick(i){picked=i;const de=document.documentElement.lang==='de',k=kit[i],h=document.createElement('h3'),p=document.createElement('p'),d=document.createElement('div');h.textContent=k[de?1:0];p.textContent=k[de?3:2];d.className='pics';k[4].forEach((w,n)=>{const m=new Image;m.src=imgdir+'t-'+w+'.jpg';m.alt='';m.style.setProperty('--n',n);d.append(m)});made.replaceChildren(h,p,d);balls.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+$$('.lang button').forEach(b=>b.addEventListener('click',()=>picked>=0&&pick(picked)));
+const unit=()=>Math.min(pond.clientWidth/5.1,pond.clientHeight/4.3,150);
+const B=balls.map((b,i)=>({b,s:+getComputedStyle(b).getPropertyValue('--s'),x:0,y:0,vx:0,vy:0,r:50,p:i*1.7}));
+function fit(){const u=unit();pond.style.setProperty('--u',u+'px');B.forEach(o=>o.r=u*o.s/2)}
+fit();B.forEach((o,i)=>{o.x=pond.clientWidth*(.2+.6*((i*.37)%1));o.y=pond.clientHeight+80+i*70});new ResizeObserver(fit).observe(pond);
+let ptr=null,held=null;
+pond.addEventListener('pointermove',e=>{const r=pond.getBoundingClientRect();ptr={x:e.clientX-r.left,y:e.clientY-r.top};if(held){held.tx=ptr.x-held.gx;held.ty=ptr.y-held.gy;held.moved+=Math.abs(e.movementX)+Math.abs(e.movementY)}});
+pond.addEventListener('pointerleave',()=>{if(!held)ptr=null});
+B.forEach((o,i)=>{o.b.addEventListener('pointerdown',e=>{const r=pond.getBoundingClientRect();o.b.setPointerCapture(e.pointerId);held=o;o.moved=0;o.gx=e.clientX-r.left-o.x;o.gy=e.clientY-r.top-o.y;o.tx=o.x;o.ty=o.y});
+ const up=()=>{if(held===o)held=null};o.b.addEventListener('pointerup',up);o.b.addEventListener('pointercancel',up);
+ o.b.addEventListener('click',()=>{if(o.moved>12)return;touched=true;pick(i)})});
+function swim(t){const r=pond.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)return;const W=pond.clientWidth,H=pond.clientHeight;
+ for(const o of B){if(o===held){o.vx=(o.tx-o.x)*.35;o.vy=(o.ty-o.y)*.35}else{o.vx+=(W/2-o.x)*.00042+Math.sin(t/1300+o.p)*.035;o.vy+=(H/2-o.y)*.0006+Math.cos(t/1600+o.p*2)*.04;
+   if(ptr&&!held){const dx=o.x-ptr.x,dy=o.y-ptr.y,d=Math.hypot(dx,dy)||1,z=o.r+46;if(d<z&&d>o.r*.92){const f=(z-d)/z*1.1;o.vx+=dx/d*f;o.vy+=dy/d*f}}
+   o.vx*=.982;o.vy*=.982}
+  o.x+=o.vx;o.y+=o.vy}
+ for(let n=0;n<3;n++)for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,m=a.r+b.r+5-d;if(m>0){const ux=dx/d,uy=dy/d,ha=a===held?0:b===held?1:.5;a.x-=ux*m*ha;a.y-=uy*m*ha;b.x+=ux*m*(1-ha);b.y+=uy*m*(1-ha);if(!n){const v=(b.vx-a.vx)*ux+(b.vy-a.vy)*uy;if(v<0){a.vx+=v*ux*.8;a.vy+=v*uy*.8;b.vx-=v*ux*.8;b.vy-=v*uy*.8}}}}
+ for(const o of B){if(o.x<o.r){o.x=o.r;o.vx=Math.abs(o.vx)*.6}if(o.x>W-o.r){o.x=W-o.r;o.vx=-Math.abs(o.vx)*.6}if(o.y<o.r){o.y=o.r;o.vy=Math.abs(o.vy)*.6}if(o.y>H-o.r&&o.vy>-1){o.y=Math.min(o.y,H+400);if(o.y<H+o.r){o.vy-=.12}else o.vy-=.5}
+  o.b.style.transform=`translate(${o.x-o.r}px,${o.y-o.r}px) rotate(${Math.max(-14,Math.min(14,o.vx*3))}deg)`}
+ if(!touched&&t-(swim.at||0)>3800){swim.at=t;pick((picked+1)%kit.length)}}
+pick(7);
 /* enlarge */
 const dlg=$('dialog');$$('.zoom').forEach(b=>b.onclick=()=>{const i=b.firstElementChild;dlg.firstElementChild.src=i.src;dlg.firstElementChild.alt=i.alt;const de=document.documentElement.lang==='de',p=dlg.lastElementChild;p.textContent='';if(b.dataset.name){const h=document.createElement('b');h.textContent=b.dataset.name;p.append(h,de?b.dataset.capde:b.dataset.cap)}dlg.showModal()});dlg.onclick=()=>dlg.close();
 /* lantern, bubbles, depth: one loop */
@@ -227,6 +272,7 @@ function frame(t){
  const glow=t-lastGlow>90;if(glow)lastGlow=t;
  films.forEach(({w,v,c})=>{const r=w.parentElement.getBoundingClientRect();if(r.bottom<0||r.top>vh*1.1)return;const q=Math.min(1,Math.max(0,(r.top-vh*.12)/(vh*.75))),e=q*q*(3-2*q);w.style.transform=vw>820?`perspective(1300px) rotateX(${e*34}deg) scale(${1-e*.1})`:'';if(glow&&!v.paused&&v.readyState>1)spill(c,v)});
  sheets.forEach((s,i)=>{const n=sheets[i+1];if(!n)return;const k=Math.min(1,Math.max(0,1-n.getBoundingClientRect().top/vh));s.style.transform=`scale(${1-k*.07})`});
+ swim(t);
  push+=((v||0)-push)*.08;
  rows.forEach((w,i)=>{const half=w.scrollWidth/2;run[i]=(run[i]+(i?-1:1)*(.45+Math.abs(push)*.35)+half)%half;w.style.transform=`translateX(${-run[i]}px)`});
  const r=deck.getBoundingClientRect(),g=Math.min(1,Math.max(0,(vh*.85-r.top)/(vh*.75)));dp+=(g-dp)*.045;
