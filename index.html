@@ -121,6 +121,25 @@ figcaption{padding-top:14px;line-height:1.4}figcaption b{display:block;font:400 
 .contact .sea i:nth-child(3),.contact .lit i:nth-child(3){background-image:url(pencil-cat.jpg);background-position:50% 15%}
 .contact .intro{margin-bottom:26px}
 .mail{display:inline-block;font:400 clamp(27px,6.1vw,104px)/1.15 Gloock,serif;letter-spacing:-.02em;text-decoration-thickness:.045em;text-underline-offset:.14em;transition:color .5s}.mail:hover{color:var(--lime)}
+.tank{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.write{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,4vw,72px);margin:clamp(26px,3vw,46px) 0 clamp(50px,6vw,96px);pointer-events:auto;text-shadow:none;max-width:1280px}
+.write label{display:block;font-weight:600;margin-bottom:18px}
+.write input,.write textarea{display:block;width:100%;margin-top:6px;padding:13px 15px;font:400 18px/1.45 Manrope,sans-serif;color:var(--ink);background:#eefaf1;border:2px solid transparent;border-radius:4px}
+.write textarea{min-height:168px;resize:vertical}
+.write :is(input,textarea,button):focus-visible,.ask button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.write .hp{position:absolute;left:-9999px}
+.send{border:0;border-radius:4px;padding:15px 30px;font:600 18px/1.2 Manrope,sans-serif;background:var(--lime);color:var(--ink);cursor:pointer;transition:background .3s}.send:hover{background:#e2f48c}
+.write .note{margin-top:14px;font-size:15px;max-width:52ch}.write .said{margin-top:14px;font-weight:600;color:var(--lime);min-height:1.6em}
+.pad{position:relative;border-radius:8px;background:#0a3a36e0;box-shadow:inset 0 0 0 2px #dff8e640}
+.pad canvas{display:block;width:100%;aspect-ratio:16/10;touch-action:none;cursor:crosshair}
+.pad p{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font:400 clamp(24px,2.5vw,38px)/1.2 Gloock,serif;pointer-events:none;opacity:.75;transition:opacity .4s}.pad.used p{opacity:0}
+.inks{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.inks .ink{width:44px;height:44px;border-radius:50%;border:9px solid transparent;background:var(--c) padding-box;cursor:pointer;box-shadow:0 0 0 2px transparent}.inks .ink[aria-pressed=true]{box-shadow:inset 0 0 0 0 #0000,0 0 0 2px var(--c)}
+.inks .act{min-height:44px;padding:8px 14px;border:0;background:none;color:inherit;font:600 16px/1.2 Manrope,sans-serif;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}.inks .act:disabled{opacity:.45;cursor:default}
+.inks .swim{text-decoration:none;background:var(--mint);color:var(--ink);border-radius:4px;padding:12px 20px;margin-left:auto}
+.ends button{padding:10px 0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;pointer-events:auto}
+.ask{position:fixed;z-index:60;left:clamp(12px,2vw,28px);bottom:clamp(12px,2vw,28px);width:min(440px,calc(100vw - 24px));padding:24px;border-radius:8px;background:#eefaf1;color:var(--ink);box-shadow:0 20px 70px #020f0e99;font-size:16px;line-height:1.5}.ask[hidden]{display:none}
+.ask h2{font-size:30px;margin:0 0 8px}.ask div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.ask button{min-height:48px;border:0;border-radius:4px;background:var(--ink);color:var(--mint);font:600 16px/1.2 Manrope,sans-serif;cursor:pointer}.ask button:hover{background:#15584f}
 .contact small{display:block;margin-top:26px;opacity:.8;font-size:15px}
 dialog{margin:auto;padding:0;border:0;background:none;max-width:94vw;max-height:94vh}
 dialog img{width:auto;max-width:94vw;max-height:76vh;margin:auto;border-radius:4px;cursor:zoom-out}
@@ -145,6 +164,7 @@ dialog::backdrop{background:#020f0eee}
  dialog[open]{animation:open .8s cubic-bezier(.2,.8,.2,1)}@keyframes open{from{clip-path:circle(0);opacity:0}to{clip-path:circle(100%)}}
 }
 @media(max-width:820px){
+ .write{grid-template-columns:1fr}.inks .swim{margin-left:0}
  header a{display:none}header a.keep{display:block}
  .sea,.lit{grid-template-columns:1fr}.sea i:not(:last-child),.lit i:not(:last-child){display:none}
  .hero h1{font-size:21.5vw}
@@ -222,10 +242,22 @@ dialog::backdrop{background:#020f0eee}
 <a class="door" href="private.html" data-de="Mit Passwort öffnen">Open with password</a></div></section>
 
 <section class="contact" id="contact"><div class="sea"><i></i><i></i><i></i></div><div class="lit" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas class="tank" aria-hidden="true"></canvas>
 <div class="last"><h2 data-de="Schreiben Sie mir">Write to me</h2>
-<p class="intro" data-de="Für Projekte, Fragen oder mehr Arbeiten erreichen Sie mich per E-Mail.">For projects, questions or more work, send me an email.</p>
+<p class="intro" data-de="Für Projekte, Fragen oder mehr Arbeiten. Eine Zeichnung ist auch willkommen.">For projects, questions or more work. A drawing is welcome too.</p>
+<form class="write" id="write">
+<div><label><span data-de="Ihr Name">Your name</span><input name="name" autocomplete="name" maxlength="100" required></label>
+<label><span data-de="Ihre E-Mail">Your email</span><input type="email" name="email" autocomplete="email" maxlength="150" required></label>
+<label><span data-de="Nachricht">Message</span><textarea name="message" maxlength="4000" required></textarea></label>
+<input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="send" data-de="Nachricht senden">Send message</button><p class="said" role="status"></p>
+<p class="note"><span data-de="Die Nachricht öffnet sich in Ihrem E-Mail-Programm.">The message opens in your own email app.</span> <a href="datenschutz.html" data-de="Datenschutz">Privacy</a></p></div>
+<div><div class="pad"><canvas aria-label="Drawing area"></canvas><p data-de="Zeichnen Sie mir einen Fisch">Draw me a fish</p></div>
+<div class="inks"><button type="button" class="ink" style="--c:#dff8e6" aria-label="Mint" aria-pressed="true"></button><button type="button" class="ink" style="--c:#cfe56a" aria-label="Lime" aria-pressed="false"></button><button type="button" class="ink" style="--c:#ff6a55" aria-label="Coral" aria-pressed="false"></button><button type="button" class="ink" style="--c:#6fc8ff" aria-label="Blue" aria-pressed="false"></button>
+<button type="button" class="act undo" data-de="Rückgängig" disabled>Undo</button><button type="button" class="act save" data-de="Speichern" disabled>Save</button><button type="button" class="act swim" data-de="Schwimmen lassen" disabled>Let it swim</button></div></div>
+</form>
 <a class="mail" href="mailto:kristilozova@gmail.com">kristilozova@gmail.com</a>
-<nav class="ends"><a href="https://www.behance.net/tinkalozova" target="_blank" rel="noopener">Behance</a><a href="https://www.linkedin.com/in/krystyna-lozova-87ba12262/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/Kristikus18" target="_blank" rel="noopener">GitHub</a><a href="https://www.pinterest.com/kristilozova/" target="_blank" rel="noopener">Pinterest</a><a href="impressum.html">Impressum</a></nav><small>© 2026 Krystyna Lozova</small></div></section>
+<nav class="ends"><a href="https://www.behance.net/tinkalozova" target="_blank" rel="noopener">Behance</a><a href="https://www.linkedin.com/in/krystyna-lozova-87ba12262/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/Kristikus18" target="_blank" rel="noopener">GitHub</a><a href="https://www.pinterest.com/kristilozova/" target="_blank" rel="noopener">Pinterest</a><a href="impressum.html">Impressum</a><a href="datenschutz.html" data-de="Datenschutz">Privacy</a></nav><small>© 2026 Krystyna Lozova</small></div></section>
 </main>
 <canvas id="bubbles" aria-hidden="true"></canvas>
 <dialog aria-label="Picture"><img alt=""><p></p></dialog>
@@ -312,13 +344,44 @@ function frame(t){
  const glow=t-lastGlow>90;if(glow)lastGlow=t;
  films.forEach(({w,v,c})=>{const r=w.parentElement.getBoundingClientRect();if(r.bottom<0||r.top>vh*1.1)return;const q=Math.min(1,Math.max(0,(r.top-vh*.12)/(vh*.75))),e=q*q*(3-2*q);w.style.transform=vw>820?`perspective(1300px) rotateX(${e*34}deg) scale(${1-e*.1})`:'';if(glow&&!v.paused&&v.readyState>1)spill(c,v)});
  sheets.forEach((s,i)=>{const n=sheets[i+1];if(!n)return;const k=Math.min(1,Math.max(0,1-n.getBoundingClientRect().top/vh));s.style.transform=`scale(${1-k*.07})`});
- swim(t);ring(t);
+ swim(t);ring(t);school(t);
  {const r=mapt.getBoundingClientRect();if(r.bottom>0&&r.top<vh)mapt.style.setProperty('--mx',Math.min(100,Math.max(0,(vh-r.top)/(vh+r.height)*100))+'%')}
  push+=((v||0)-push)*.08;
  rows.forEach((w,i)=>{const half=w.scrollWidth/2;run[i]=(run[i]+(i?-1:1)*(.45+Math.abs(push)*.35)+half)%half;w.style.transform=`translateX(${-run[i]}px)`});
  const r=deck.getBoundingClientRect(),g=Math.min(1,Math.max(0,(vh*.85-r.top)/(vh*.75)));dp+=(g-dp)*.045;
  if(r.top<vh*1.3&&r.bottom>-vh)cards.forEach((c,i)=>{const q=Math.min(1,Math.max(0,dp*1.7-i*.1)),k=1-q*q*(3-2*q);c.style.zIndex=k>.02?10-i:'';c.style.transform=k<.001?'':`translate(${(r.width/2-c.offsetLeft-c.offsetWidth/2)*k}px,${(r.height/2-c.offsetTop-c.offsetHeight/2)*k}px) rotate(${(i-3.5)*7*k}deg)`});
  requestAnimationFrame(frame)}
+/* the drawing pad, and the drawings that swim away from it */
+const pad=$('.pad'),pc=pad.querySelector('canvas'),px=pc.getContext('2d'),tank=$('.tank'),tk=tank.getContext('2d'),fish=[],[undo,save,letgo]=['.undo','.save','.swim'].map($);
+let lines=[],pen='#dff8e6',now=null;pc.width=960;pc.height=600;
+function redraw(){px.clearRect(0,0,960,600);px.lineCap=px.lineJoin='round';px.lineWidth=11;for(const l of lines){px.strokeStyle=l.c;px.beginPath();l.p.forEach(([x,y],i)=>{if(!i)px.moveTo(x,y);else{const o=l.p[i-1];px.quadraticCurveTo(o[0],o[1],(o[0]+x)/2,(o[1]+y)/2)}});const e=l.p[l.p.length-1];px.lineTo(e[0]+.1,e[1]);px.stroke()}
+ pad.classList.toggle('used',lines.length>0);[undo,save,letgo].forEach(b=>b.disabled=!lines.length)}
+const at=e=>{const r=pc.getBoundingClientRect();return[(e.clientX-r.left)/r.width*960,(e.clientY-r.top)/r.height*600]};
+pc.onpointerdown=e=>{if(e.button)return;pc.setPointerCapture(e.pointerId);now={c:pen,p:[at(e)]};lines.push(now);redraw()};
+pc.onpointermove=e=>{if(now){now.p.push(at(e));redraw()}};pc.onpointerup=pc.onpointercancel=()=>now=null;
+$$('.ink').forEach(b=>b.onclick=()=>{pen=b.style.getPropertyValue('--c');$$('.ink').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+undo.onclick=()=>{lines.pop();redraw()};
+function sheetOf(){const c=document.createElement('canvas');c.width=960;c.height=600;const g=c.getContext('2d');g.fillStyle='#0a3a36';g.fillRect(0,0,960,600);g.drawImage(pc,0,0);return new Promise(k=>c.toBlob(k,'image/png'))}
+save.onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(await sheetOf());a.download='drawing.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
+function release(){const P=lines.flatMap(l=>l.p),X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x=Math.max(0,Math.min(...X)-9),y=Math.max(0,Math.min(...Y)-9),w=Math.min(960,Math.max(...X)+9)-x,h=Math.min(600,Math.max(...Y)+9)-y,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(pc,x,y,w,h,0,0,w,h);
+ const k=Math.min(1,(innerWidth<820?130:230)/Math.max(w,h));fish.push({c,w:w*k,h:h*k,k,x:null,y:.1+Math.random()*.4,d:1,s:.6+Math.random()*.5,p:Math.random()*6});if(fish.length>9)fish.shift()}
+letgo.onclick=()=>{release();lines=[];redraw();if(calm)school(0)};
+function school(t){if(!fish.length)return;const r=tank.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(tank.width!==Math.round(r.width)||tank.height!==Math.round(r.height)){tank.width=Math.round(r.width);tank.height=Math.round(r.height)}
+ tk.clearRect(0,0,tank.width,tank.height);for(const f of fish){if(f.x===null){const q=pad.getBoundingClientRect();f.x=q.left-r.left+q.width/2-f.w/2;f.y0=q.top-r.top+q.height/2;f.g=0}
+ if(!calm)f.x+=f.d*f.s;f.g=Math.min(1,f.g+.004);if(f.x>tank.width+30)f.d=-1;if(f.x<-f.w-30)f.d=1;
+ const y=f.y0+(f.y*tank.height-f.y0)*f.g*f.g*(3-2*f.g)+Math.sin(t/1700+f.p)*22;
+ tk.save();tk.translate(f.d>0?f.x:f.x+f.w,y-f.h/2);tk.scale(f.d,1);for(let i=0;i<f.w;i+=3){const tail=1-i/f.w;tk.drawImage(f.c,i/f.k,0,Math.min(3,f.w-i)/f.k,f.c.height,i,Math.sin(t/230+i/26+f.p)*f.h*.09*tail,3.4,f.h)}tk.restore()}}
+/* the form */
+const POST_TO=false,form=$('#write'),said=$('.said'),L=(en,de)=>document.documentElement.lang==='de'?de:en,addr=$('.mail').getAttribute('href').replace('mailto:','').split('?')[0];
+if(new URLSearchParams(location.search).has('sent')){said.textContent=L('Your message is on its way. Thank you!','Ihre Nachricht ist unterwegs. Danke!');history.replaceState(0,'',location.pathname+'#contact')}
+form.onsubmit=async e=>{e.preventDefault();const v=n=>form.elements[n].value.trim();if(v('_honey'))return;
+ if(!POST_TO){location.href='mailto:'+addr+'?subject='+encodeURIComponent('Portfolio: '+v('name'))+'&body='+encodeURIComponent(v('message')+'\n\n'+v('name')+'\n'+v('email'));
+  said.textContent=L('Your email app opens with the message. Press send there.','Ihr E-Mail-Programm öffnet sich mit der Nachricht. Dort auf Senden klicken.')+(lines.length?' '+L('Save your drawing and attach it.','Speichern Sie Ihre Zeichnung und hängen Sie sie an.'):'');return}
+ const add=(n,x)=>{let i=form.elements[n];if(!i){i=document.createElement('input');i.type='hidden';i.name=n;form.append(i)}i.value=x};
+ add('_subject','Portfolio: '+v('name'));add('_next',location.origin+location.pathname+'?sent=1#contact');add('_template','box');
+ form.querySelector('[type=file]')?.remove();if(lines.length){const d=new DataTransfer;d.items.add(new File([await sheetOf()],'drawing.png',{type:'image/png'}));const i=document.createElement('input');i.type='file';i.name='attachment';i.hidden=true;i.files=d.files;form.append(i)}
+ said.textContent=L('Sending…','Wird gesendet…');form.action='https://formsubmit.co/'+addr;form.method='post';form.enctype='multipart/form-data';form.submit()};
+
 if(calm)zones.forEach(z=>z.lit.style.setProperty('--r','60vw'));else requestAnimationFrame(frame);
 </script>
 </body></html>
