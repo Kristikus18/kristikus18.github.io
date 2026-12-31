@@ -251,7 +251,7 @@ dialog::backdrop{background:#020f0eee}
 <label><span data-de="Nachricht">Message</span><textarea name="message" maxlength="4000" required></textarea></label>
 <input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button class="send" data-de="Nachricht senden">Send message</button><p class="said" role="status"></p>
-<p class="note"><span data-de="Die Nachricht öffnet sich in Ihrem E-Mail-Programm.">The message opens in your own email app.</span> <a href="datenschutz.html" data-de="Datenschutz">Privacy</a></p></div>
+<p class="note"><span data-de="Ihre Angaben kommen über den Dienst Web3Forms per E-Mail zu mir.">Your details go to me by email through the Web3Forms service.</span> <a href="datenschutz.html" data-de="Datenschutz">Privacy</a></p></div>
 <div><div class="pad"><canvas aria-label="Drawing area"></canvas><p data-de="Zeichnen Sie mir einen Fisch">Draw me a fish</p></div>
 <div class="inks"><button type="button" class="ink" style="--c:#dff8e6" aria-label="Mint" aria-pressed="true"></button><button type="button" class="ink" style="--c:#cfe56a" aria-label="Lime" aria-pressed="false"></button><button type="button" class="ink" style="--c:#ff6a55" aria-label="Coral" aria-pressed="false"></button><button type="button" class="ink" style="--c:#6fc8ff" aria-label="Blue" aria-pressed="false"></button>
 <button type="button" class="act undo" data-de="Rückgängig" disabled>Undo</button><button type="button" class="act save" data-de="Speichern" disabled>Save</button><button type="button" class="act swim" data-de="Schwimmen lassen" disabled>Let it swim</button></div></div>
@@ -374,16 +374,22 @@ function school(t){if(!fish.length)return;const r=tank.getBoundingClientRect();i
  if(!calm)f.x+=f.d*f.s;f.g=Math.min(1,f.g+.004);if(f.x>tank.width+30)f.d=-1;if(f.x<-f.w-30)f.d=1;
  const y=f.y0+(f.y*tank.height-f.y0)*f.g*f.g*(3-2*f.g)+Math.sin(t/1700+f.p)*22;
  tk.save();tk.translate(f.d>0?f.x:f.x+f.w,y-f.h/2);tk.scale(f.d,1);for(let i=0;i<f.w;i+=3){const tail=1-i/f.w;tk.drawImage(f.c,i/f.k,0,Math.min(3,f.w-i)/f.k,f.c.height,i,Math.sin(t/230+i/26+f.p)*f.h*.09*tail,3.4,f.h)}tk.restore()}}
+/* a drawing travels as a link: colour, then two base-36 digits for x and for y */
+const inks=$$('.ink').map(b=>b.style.getPropertyValue('--c')),b36=n=>Math.max(0,Math.min(1295,Math.round(n))).toString(36).padStart(2,'0');
+function fishLink(){const out=[];for(const l of lines){let last=null;const p=l.p.filter((q,i)=>{const k=!last||i===l.p.length-1||Math.hypot(q[0]-last[0],q[1]-last[1])>13;if(k)last=q;return k});out.push(Math.max(0,inks.indexOf(l.c))+p.map(q=>b36(q[0])+b36(q[1])).join(''))}
+ return location.origin+location.pathname+'#fish='+out.join('.').slice(0,6000)}
+function openFish(){const m=location.hash.match(/^#fish=([0-9a-z.]{5,6000})$/);if(!m)return;lines=m[1].split('.').map(k=>({c:inks[+k[0]]||inks[0],p:(k.slice(1).match(/.{4}/g)||[]).map(q=>[parseInt(q.slice(0,2),36),parseInt(q.slice(2),36)])})).filter(l=>l.p.length);redraw();
+ const go=()=>pad.scrollIntoView({block:'center',behavior:'instant'});[300,900,1700].forEach(d=>setTimeout(go,d));if(lines.length)setTimeout(()=>{release();if(calm)school(0)},2900)}
+openFish();addEventListener('hashchange',openFish);
 /* the form */
-const POST_TO=false,form=$('#write'),said=$('.said'),L=(en,de)=>document.documentElement.lang==='de'?de:en,addr=$('.mail').getAttribute('href').replace('mailto:','').split('?')[0];
-if(new URLSearchParams(location.search).has('sent')){said.textContent=L('Your message is on its way. Thank you!','Ihre Nachricht ist unterwegs. Danke!');history.replaceState(0,'',location.pathname+'#contact')}
+const KEY='94c21b5b-1c33-494e-bbdc-12083ca05b94',form=$('#write'),said=$('.said'),L=(en,de)=>document.documentElement.lang==='de'?de:en,addr=$('.mail').getAttribute('href').replace('mailto:','').split('?')[0];
 form.onsubmit=async e=>{e.preventDefault();const v=n=>form.elements[n].value.trim();if(v('_honey'))return;
- if(!POST_TO){location.href='mailto:'+addr+'?subject='+encodeURIComponent('Portfolio: '+v('name'))+'&body='+encodeURIComponent(v('message')+'\n\n'+v('name')+'\n'+v('email'));
-  said.textContent=L('Your email app opens with the message. Press send there.','Ihr E-Mail-Programm öffnet sich mit der Nachricht. Dort auf Senden klicken.')+(lines.length?' '+L('Save your drawing and attach it.','Speichern Sie Ihre Zeichnung und hängen Sie sie an.'):'');return}
- const add=(n,x)=>{let i=form.elements[n];if(!i){i=document.createElement('input');i.type='hidden';i.name=n;form.append(i)}i.value=x};
- add('_subject','Portfolio: '+v('name'));add('_next',location.origin+location.pathname+'?sent=1#contact');add('_template','box');add('_captcha','false');
- form.querySelector('[type=file]')?.remove();if(lines.length){const d=new DataTransfer;d.items.add(new File([await sheetOf()],'drawing.png',{type:'image/png'}));const i=document.createElement('input');i.type='file';i.name='attachment';i.hidden=true;i.files=d.files;form.append(i)}
- said.textContent=L('Sending…','Wird gesendet…');form.action='https://formsubmit.co/'+addr;form.method='post';form.enctype='multipart/form-data';form.submit()};
+ const text=v('message')+(lines.length?'\n\n'+L('My drawing: ','Meine Zeichnung: ')+fishLink():'');
+ if(!KEY){location.href='mailto:'+addr+'?subject='+encodeURIComponent('Portfolio: '+v('name'))+'&body='+encodeURIComponent(text+'\n\n'+v('name')+'\n'+v('email'));said.textContent=L('Your email app opens with the message. Press send there.','Ihr E-Mail-Programm öffnet sich mit der Nachricht. Dort auf Senden klicken.');return}
+ const go=$('.send');go.disabled=true;said.textContent=L('Sending…','Wird gesendet…');let ok=false;
+ try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:KEY,subject:'Portfolio: '+v('name'),from_name:'Portfolio',name:v('name'),email:v('email'),message:text})});ok=r.ok&&(await r.json()).success}catch{}
+ go.disabled=false;said.textContent=ok?L('Your message is on its way. Thank you!','Ihre Nachricht ist unterwegs. Danke!'):L('The message was not sent. Please write to ','Die Nachricht wurde nicht gesendet. Bitte schreiben Sie an ')+addr;
+ if(ok){form.reset();if(lines.length){release();lines=[];redraw();if(calm)school(0)}}};
 /* statistics only after a yes */
 const GA='G-VRSKMQ23R9',ask=$('.ask'),kept=()=>{try{return localStorage.getItem('statistics')}catch{return null}};let counting=false;
 function count(){if(counting)return;counting=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});gtag('js',new Date);gtag('config',GA,{allow_google_signals:false});const j=document.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtag/js?id='+GA;document.head.append(j)}
